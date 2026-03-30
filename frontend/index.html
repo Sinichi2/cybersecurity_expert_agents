@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberSec Expert Agents</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- ─── Header ───────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">&#9632;</span>
+        <span class="logo-text">CyberSec<span class="logo-accent"> Expert Agents</span></span>
+      </div>
+      <div class="header-meta">
+        <span id="status-pill" class="pill pill-idle">IDLE</span>
+        <span class="powered-by">Kimi 2.5 · LangGraph</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── Main layout ───────────────────────────────────────────────────────── -->
+  <main class="layout">
+
+    <!-- LEFT: Query panel -->
+    <section class="panel panel-query">
+      <h2 class="panel-title">Security Analysis</h2>
+
+      <div class="form-group">
+        <label for="query-input">Query / Target</label>
+        <textarea
+          id="query-input"
+          class="textarea"
+          rows="5"
+          placeholder="Examples:&#10;• Analyse https://example.com for vulnerabilities&#10;• Review this Python Flask code for security issues&#10;• We've been breached — attacker on 10.0.0.5&#10;• Harden our Linux web server running Nginx 1.20"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Override Specialists (optional)</label>
+        <div class="checkbox-grid" id="specialist-checkboxes">
+          <label class="cb-label"><input type="checkbox" value="system_analyst" /> System Analyst</label>
+          <label class="cb-label"><input type="checkbox" value="pentest" /> Pentest</label>
+          <label class="cb-label"><input type="checkbox" value="bug_hunter" /> Bug Hunter</label>
+          <label class="cb-label"><input type="checkbox" value="adaptive_defense" /> Adaptive Defense</label>
+          <label class="cb-label"><input type="checkbox" value="threat_intel" /> Threat Intel</label>
+          <label class="cb-label"><input type="checkbox" value="incident_responder" /> Incident Response</label>
+          <label class="cb-label"><input type="checkbox" value="code_auditor" /> Code Auditor</label>
+        </div>
+      </div>
+
+      <button id="btn-analyse" class="btn btn-primary" onclick="startAnalysis()">
+        &#9654; Run Analysis
+      </button>
+      <button id="btn-clear" class="btn btn-secondary" onclick="clearAll()">
+        &#9633; Clear
+      </button>
+
+      <!-- Agent pipeline status -->
+      <div class="agent-pipeline" id="agent-pipeline">
+        <h3 class="pipeline-title">Agent Pipeline</h3>
+        <div class="pipeline-steps" id="pipeline-steps">
+          <div class="step" id="step-orchestrator">
+            <span class="step-icon">&#9679;</span>
+            <span class="step-name">Orchestrator</span>
+            <span class="step-status" id="status-orchestrator">waiting</span>
+          </div>
+          <div class="pipeline-line"></div>
+          <div class="step" id="step-specialists">
+            <span class="step-icon">&#9679;</span>
+            <span class="step-name">Specialists</span>
+            <span class="step-status" id="status-specialists">waiting</span>
+          </div>
+          <div class="pipeline-line"></div>
+          <div class="step" id="step-aggregator">
+            <span class="step-icon">&#9679;</span>
+            <span class="step-name">Aggregator</span>
+            <span class="step-status" id="status-aggregator">waiting</span>
+          </div>
+          <div class="pipeline-line"></div>
+          <div class="step" id="step-report">
+            <span class="step-icon">&#9679;</span>
+            <span class="step-name">Report</span>
+            <span class="step-status" id="status-report">waiting</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active specialist badges -->
+      <div id="active-agents" class="active-agents"></div>
+    </section>
+
+    <!-- RIGHT: Results panel -->
+    <section class="panel panel-results">
+
+      <!-- Summary bar -->
+      <div id="summary-bar" class="summary-bar hidden">
+        <div class="summary-card card-critical">
+          <span class="sev-count" id="count-critical">0</span>
+          <span class="sev-label">Critical</span>
+        </div>
+        <div class="summary-card card-high">
+          <span class="sev-count" id="count-high">0</span>
+          <span class="sev-label">High</span>
+        </div>
+        <div class="summary-card card-medium">
+          <span class="sev-count" id="count-medium">0</span>
+          <span class="sev-label">Medium</span>
+        </div>
+        <div class="summary-card card-low">
+          <span class="sev-count" id="count-low">0</span>
+          <span class="sev-label">Low</span>
+        </div>
+        <div class="summary-card card-info">
+          <span class="sev-count" id="count-info">0</span>
+          <span class="sev-label">Info</span>
+        </div>
+        <div class="summary-meta">
+          <div id="target-display" class="meta-line"></div>
+          <div id="priority-display" class="meta-line"></div>
+        </div>
+      </div>
+
+      <!-- Tab bar -->
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchTab('findings', this)">Findings</button>
+        <button class="tab" onclick="switchTab('report', this)">Full Report</button>
+        <button class="tab" onclick="switchTab('log', this)">Event Log</button>
+      </div>
+
+      <!-- Findings tab -->
+      <div id="tab-findings" class="tab-content active">
+        <div id="findings-list" class="findings-list">
+          <div class="empty-state" id="findings-empty">
+            <div class="empty-icon">&#9670;</div>
+            <p>Submit a query to begin analysis</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report tab -->
+      <div id="tab-report" class="tab-content">
+        <div id="report-content" class="report-content">
+          <div class="empty-state">
+            <div class="empty-icon">&#9670;</div>
+            <p>Report will appear after analysis completes</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event log tab -->
+      <div id="tab-log" class="tab-content">
+        <div id="event-log" class="event-log"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
